@@ -16,7 +16,7 @@ jobs:
           python-version: "3.12"
       - run: python bot.py
         env:
-          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN2 }}
       - name: save seen
         if: always()
         run: |
