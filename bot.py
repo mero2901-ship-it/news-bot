@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from difflib import SequenceMatcher
 from email.utils import parsedate_to_datetime
 
-TOKEN = os.environ.get("BOT_TOKEN", "")
+TOKEN = os.environ.get("BOT_TOKEN", "") .strip()
 CHANNEL = "@FASTERFANTASY"
 
 # كلمات البحث في أخبار جوجل
