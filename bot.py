@@ -26,8 +26,8 @@ SITE_KEYWORDS = ["الدوري الإنجليزي", "الإنجليزي", "لي�
                  "توتنهام", "نيوكاسل", "فانتازي"]
 
 GOOGLE_SEARCHES = ["فانتازي الدوري الإنجليزي", "الدوري الإنجليزي"]
-GOOGLE_TRUSTED = ["365Scores", "FilGoal", "في الجول", "يلاكورة", "يلا كورة", "Yallakora",
-                  "كووورة", "beIN", "سكاي نيوز", "العربية", "اليوم السابع"]
+GOOGLE_TRUSTED = ["365Scores", "FilGoal", "في الجول", "كووورة", "beIN", "سكاي نيوز",
+                  "العربية", "اليوم السابع"]
 MAX_GOOGLE_PER_RUN = 1   # أخبار جوجل قليلة لأنها من غير صور
 
 MAX_PER_RUN = 3
@@ -204,13 +204,31 @@ def tg(method, **fields):
     fields["parse_mode"] = "HTML"
     http(f"https://api.telegram.org/bot{TOKEN}/{method}", urllib.parse.urlencode(fields).encode())
 
+def upload_photo(img, msg):
+    data = http(img, timeout=60)
+    boundary = "----b" + str(random.randint(10**8, 10**9))
+    parts = []
+    for k, v in (("chat_id", CHANNEL), ("parse_mode", "HTML"), ("caption", msg)):
+        parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode())
+    parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="photo"; filename="p.jpg"\r\n'
+                 f'Content-Type: image/jpeg\r\n\r\n'.encode() + data + b"\r\n")
+    parts.append(f"--{boundary}--\r\n".encode())
+    req = urllib.request.Request(f"https://api.telegram.org/bot{TOKEN}/sendPhoto", b"".join(parts),
+                                 headers={"Content-Type": "multipart/form-data; boundary=" + boundary})
+    urllib.request.urlopen(req, timeout=60)
+
 def send(msg, img):
     if img:
         try:
             tg("sendPhoto", photo=img, caption=msg)
             return
         except Exception as e:
-            print("photo failed:", img, e)
+            print("photo url failed:", img, e)
+        try:
+            upload_photo(img, msg)
+            return
+        except Exception as e:
+            print("photo upload failed:", img, e)
     tg("sendMessage", text=msg)
 
 def similar(a, b):
